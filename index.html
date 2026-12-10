@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="行政書士帳票">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>スマート行政書士帳票 - 案件管理・事件簿・必要書類＆委任状・完了報告書 統合システム</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script src="./assets/tailwind.js"></script>
+  <link rel="stylesheet" href="./assets/fontawesome.min.css">
+  <style>
+    body {
+      font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: #f1f5f9;
+    }
+    .serif-doc, .font-mincho {
+      font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS PMincho", "Noto Serif JP", serif;
+    }
+    .tab-active {
+      border-bottom: 3px solid #0284c7;
+      color: #0369a1;
+      font-weight: 700;
+    }
+
+    /* ==================== A4縦1枚固定＆水色カラー帳票デザイン（見積・請求・領収・完了報告） ==================== */
+    .a4-portrait-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      padding: 12mm 15mm;
+      margin: 0 auto;
+      background: #ffffff;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* ==================== A4縦 必要書類・ご案内状・委任状シート ==================== */
+    .a4-doc-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      box-sizing: border-box;
+      padding: 14mm 16mm;
+      margin: 0 auto;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+      border: 1px solid #cbd5e1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .doc-title-bar {
+      border-bottom: 3px solid #38bdf8;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .doc-title-bar::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background-color: #bae6fd;
+    }
+    .doc-total-box {
+      background-color: #f0f9ff !important;
+      border: 2px solid #0284c7 !important;
+      border-left: 6px solid #0284c7 !important;
+    }
+    .doc-section-heading {
+      border-left: 4px solid #0284c7;
+      padding-left: 8px;
+      color: #0369a1;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.2;
+      margin-bottom: 5px;
+    }
+
+    .doc-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1.5px solid #0284c7;
+    }
+    .doc-detail-table th,
+    .doc-detail-table td {
+      border: 1px solid #7dd3fc;
+      padding: 0 8px;
+      height: 6.4mm;
+      line-height: 6.4mm;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .doc-detail-table th {
+      background-color: #e0f2fe !important;
+      color: #0369a1 !important;
+      border-bottom: 1.5px solid #0284c7 !important;
+      font-weight: 700;
+      height: 7mm;
+      line-height: 7mm;
+    }
+    .doc-detail-table td.category-merged-cell {
+      background-color: #f0f9ff !important;
+      color: #0369a1 !important;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      border-right: 1.5px solid #38bdf8 !important;
+      border-bottom: 1.5px solid #0284c7 !important;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+    }
+    .doc-detail-table tr.subtotal-row td {
+      background-color: #f8fafc !important;
+      font-weight: 700;
+      color: #0f172a;
+      border-top: 1px double #38bdf8 !important;
+      border-bottom: 1.5px solid #0284c7 !important;
+    }
+    .doc-detail-table tr.summary-row td {
+      background-color: #ffffff !important;
+      border-top: 1px solid #7dd3fc !important;
+    }
+    .doc-detail-table tr.grandtotal-row td {
+      background-color: #e0f2fe !important;
+      color: #0c4a6e !important;
+      font-weight: 700;
+      font-size: 13px;
+      height: 8mm;
+      line-height: 8mm;
+      border-top: 1.5px solid #0284c7 !important;
+    }
+
+    .doc-Cyan-box {
+      border: 1px solid #38bdf8;
+      background-color: #fafdff !important;
+    }
+    .doc-bank-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #38bdf8;
+    }
+    .doc-bank-table th {
+      background-color: #e0f2fe !important;
+      color: #0369a1 !important;
+      border: 1px solid #38bdf8;
+      padding: 6px 10px;
+      width: 28mm;
+      text-align: left;
+      font-weight: 700;
+    }
+    .doc-bank-table td {
+      border: 1px solid #38bdf8;
+      padding: 6px 10px;
+      background-color: #ffffff !important;
+    }
+
+    .kakuin-stamp {
+      width: 21mm;
+      height: 21mm;
+      flex-shrink: 0;
+      user-select: none;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* 業務完了報告書スタイル */
+    .completion-title-box {
+      border-top: 2.5px solid #0369a1;
+      border-bottom: 2.5px solid #0369a1;
+      background-color: #f0f9ff !important;
+      padding: 6px 12px;
+      text-align: center;
+    }
+    .completion-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #38bdf8;
+      font-size: 11px;
+    }
+    .completion-meta-table th {
+      background-color: #e0f2fe !important;
+      color: #0369a1 !important;
+      border: 1px solid #38bdf8;
+      padding: 4px 8px;
+      width: 24mm;
+      text-align: left;
+      font-weight: 700;
+    }
+    .completion-meta-table td {
+      border: 1px solid #38bdf8;
+      padding: 4px 8px;
+      background-color: #ffffff !important;
+    }
+    .completion-enclosed-box {
+      border: 1.5px solid #0284c7;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .completion-enclosed-header {
+      background-color: #e0f2fe !important;
+      color: #0369a1 !important;
+      border-bottom: 1.5px solid #0284c7;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .completion-enclosed-list {
+      list-style: none;
+      margin: 0;
+      padding: 4px 12px;
+      background-color: #ffffff !important;
+    }
+    .completion-enclosed-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      height: 7.4mm;
+      line-height: 7.4mm;
+      font-size: 11.5px;
+      border-bottom: 1px dotted #cbd5e1;
+      overflow: hidden;
+    }
+    .completion-enclosed-list li:last-child {
+      border-bottom: none;
+    }
+    .completion-note-box {
+      border: 1px solid #38bdf8;
+      background-color: #fafdff !important;
+      padding: 6px 10px;
+      min-height: 22mm;
+      max-height: 28mm;
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow: hidden;
+    }
+
+    @media screen and (max-width: 960px) {
+      .a4-preview-scroll {
+        overflow-x: auto;
+        padding-bottom: 16px;
+        align-items: flex-start !important;
+      }
+    }
+
+    /* ==================== 印刷専用スタイル ==================== */
+    @page {
+      size: A4 portrait;
+      margin: 0mm;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      ::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+      html, body {
+        width: 210mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #ffffff !important;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printModal {
+        position: static !important;
+        display: block !important;
+        overflow: visible !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+      #printModalInner {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #printArea {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        background: transparent !important;
+        display: block !important;
+      }
+      .a4-portrait-sheet {
+        width: 210mm !important;
+        height: 296mm !important;
+        min-height: 296mm !important;
+        max-height: 296mm !important;
+        padding: 12mm 15mm !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .a4-doc-sheet {
+        width: 210mm !important;
+        height: 296.5mm !important;
+        min-height: 296.5mm !important;
+        max-height: 296.5mm !important;
+        padding: 14mm 16mm !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        overflow: hidden !important;
+      }
+      .a4-doc-sheet:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .jikenbo-sheet {
+        width: 100% !important;
+        padding: 10mm 12mm !important;
+        box-shadow: none !important;
+      }
+      .jikenbo-table th {
+        background-color: #e0f2fe !important;
+        color: #0369a1 !important;
+        border: 1px solid #0284c7 !important;
+        padding: 4px 5px !important;
+        font-size: 10px !important;
+      }
+      .jikenbo-table td {
+        border: 1px solid #38bdf8 !important;
+        padding: 4px 5px !important;
+        font-size: 10px !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- ==================== トースト通知 & カスタム確認モーダル ==================== -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-[80] hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 items-center gap-2.5 text-sm no-print">
+    <span id="toastBannerDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+    <span id="toastBannerText"></span>
+  </div>
+
+  <div id="customDialogModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-[90] p-4 no-print">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="bg-slate-900 text-white px-5 py-3 font-bold text-sm flex items-center gap-2">
+        <i class="fa-solid fa-circle-question text-sky-400"></i>
+        <span id="customDialogTitle">確認</span>
+      </div>
+      <div class="p-5 space-y-3">
+        <p id="customDialogMessage" class="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed"></p>
+        <input type="text" id="customDialogInput" class="hidden w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-600 focus:outline-none">
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button id="customDialogCancelBtn" class="px-4 py-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg">キャンセル</button>
+        <button id="customDialogOkBtn" class="px-4 py-1.5 text-xs font-bold text-white bg-sky-700 hover:bg-sky-600 rounded-lg shadow">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 体験版ステータスバー（製品版では自動非表示） ==================== -->
+  <div id="trialBanner" class="hidden bg-gradient-to-r from-amber-500 via-amber-400 to-orange-400 text-slate-950 no-print">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-key"></i>
+          <span id="trialBannerText">無料体験版：現在 5 / 10 件</span>
+        </span>
+        <div class="w-28 h-2 bg-slate-900/20 rounded-full overflow-hidden hidden sm:block">
+          <div id="trialMeterBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 50%"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openUnlockModal(false)" class="bg-slate-950 hover:bg-slate-800 text-amber-300 font-bold px-3 py-1 rounded-full shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-unlock-keyhole"></i> 製品版にアンロック（無制限化）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ナビゲーションヘッダー ==================== -->
+  <header class="bg-slate-900 text-white shadow-md no-print">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center space-x-3 min-w-0">
+        <div class="bg-sky-500 text-white p-2 rounded-lg font-bold text-xl flex items-center justify-center w-10 h-10 shadow shrink-0">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-bold tracking-wide truncate" id="headerOfficeTitle">行政書士サンプル法務事務所 案件管理・事件簿・必要書類＆委任状システム</h1>
+            <span id="headerLicenseBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-400/40">体験版</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-0.5">
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200">
+              <i class="fa-solid fa-circle-notch fa-spin"></i> 読み込み中...
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+        <button id="headerSyncBtn" onclick="handleHeaderSyncClick()" class="bg-slate-700 hover:bg-slate-600 text-sky-200 border border-sky-500/40 font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-cloud-arrow-up"></i> <span id="headerSyncLabel">Google同期設定</span>
+        </button>
+        <button onclick="openJikenboPreview()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 shadow transition">
+          <i class="fa-solid fa-book-open"></i> <span id="headerJikenboBtnText">事件簿出力</span>
+        </button>
+        <button onclick="openShokumuLedgerPreview()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 shadow transition">
+          <i class="fa-solid fa-file-shield"></i> <span class="hidden sm:inline">職務上請求書台帳</span><span class="sm:hidden">職務上台帳</span>
+        </button>
+        <button onclick="exportCSV('cases')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-2 rounded-lg flex items-center gap-1 transition">
+          <i class="fa-solid fa-file-csv text-emerald-400"></i> 案件CSV
+        </button>
+        <button onclick="exportCSV('customers')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-2 rounded-lg flex items-center gap-1 transition">
+          <i class="fa-solid fa-file-csv text-sky-400"></i> 顧客CSV
+        </button>
+        <button onclick="exportBackup()" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-2 rounded-lg flex items-center gap-1 transition" title="全データをJSONファイルに保存">
+          <i class="fa-solid fa-download text-amber-300"></i> JSON保存
+        </button>
+        <label class="bg-slate-700 hover:bg-slate-600 px-2.5 py-2 rounded-lg flex items-center gap-1 cursor-pointer transition" title="既存JSONファイル(office_plus_one_data.json等)を読み込み">
+          <i class="fa-solid fa-upload text-amber-300"></i> JSON読込
+          <input type="file" accept=".json" class="hidden" onchange="importBackup(event)">
+        </label>
+        <button onclick="resetToDefaultData()" class="bg-slate-800 hover:bg-rose-900 text-slate-300 px-2.5 py-2 rounded-lg transition" title="初期サンプルデータ（ダミー5件）にリセット">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== メイン画面 ==================== -->
+  <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-5 no-print">
+
+    <!-- 年度別・月別 売上集計フィルターバー -->
+    <div class="bg-white px-4 sm:px-5 py-3 rounded-xl shadow-sm border border-slate-200 mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <span class="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-days text-sky-600"></i> 集計・表示期間（受任日基準）
+        </span>
+        <select id="filterYear" onchange="onPeriodFilterChange()" class="text-xs sm:text-sm font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-600">
+          <option value="">すべての年度</option>
+        </select>
+        <select id="filterMonth" onchange="onPeriodFilterChange()" class="text-xs sm:text-sm font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-600">
+          <option value="">すべての月</option>
+          <option value="01">1月</option><option value="02">2月</option><option value="03">3月</option>
+          <option value="04">4月</option><option value="05">5月</option><option value="06">6月</option>
+          <option value="07">7月</option><option value="08">8月</option><option value="09">9月</option>
+          <option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+        </select>
+        <button onclick="resetPeriodFilter()" class="text-xs text-slate-500 hover:text-sky-700 underline">全期間</button>
+      </div>
+      <div class="text-xs font-semibold text-sky-800 bg-sky-50 px-3 py-1 rounded-full border border-sky-200" id="activePeriodBadge">
+        集計対象：全期間
+      </div>
+    </div>
+
+    <!-- 集計ダッシュボード -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+      <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+        <div class="min-w-0">
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">登録顧客数</p>
+          <p class="text-xl sm:text-2xl font-bold text-slate-800 mt-0.5" id="statCustTotal">0 名</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate" id="statCustSub">法人: 0 / 個人: 0</p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-sky-50 text-sky-700 hidden sm:flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-address-card"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+        <div class="min-w-0">
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">進行中・入金待ち <span class="text-[10px] text-sky-700" id="statPeriodLabel1"></span></p>
+          <p class="text-xl sm:text-2xl font-bold text-amber-600 mt-0.5" id="statActiveCases">0 件</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate" id="statActiveSub">申請中: 0 / 入金待ち: 0</p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 hidden sm:flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+        <div class="min-w-0">
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">完了案件 / 対象件数 <span class="text-[10px] text-sky-700" id="statPeriodLabel2"></span></p>
+          <p class="text-xl sm:text-2xl font-bold text-emerald-600 mt-0.5" id="statDoneCases">0 件</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate" id="statTotalCases">対象案件: 0 件</p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 hidden sm:flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-check-double"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
+        <div class="min-w-0">
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">報酬売上合計（税抜） <span class="text-[10px] text-sky-700" id="statPeriodLabel3"></span></p>
+          <p class="text-xl sm:text-2xl font-bold text-sky-900 mt-0.5 truncate" id="statRewardSum">¥0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate" id="statGrandSum">請求総合計: ¥0</p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-sky-50 text-sky-700 hidden sm:flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-yen-sign"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ切替バー（7タブ構成） -->
+    <div class="bg-white rounded-t-xl shadow-sm border border-b-0 border-slate-200 px-3 sm:px-5 flex flex-wrap justify-between items-center gap-2">
+      <div class="flex flex-wrap gap-x-4 sm:gap-x-5 gap-y-1">
+        <button id="tabBtn_cases" onclick="switchTab('cases')" class="py-3 text-xs sm:text-sm font-medium tab-active flex items-center gap-1.5">
+          <i class="fa-solid fa-briefcase"></i> 案件管理・帳票
+        </button>
+        <button id="tabBtn_docgen" onclick="switchTab('docgen')" class="py-3 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-file-signature text-emerald-600"></i> 必要書類・委任状
+        </button>
+        <button id="tabBtn_docpresets" onclick="switchTab('docpresets')" class="py-3 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders text-teal-600"></i> 書類プリセット
+        </button>
+        <button id="tabBtn_customers" onclick="switchTab('customers')" class="py-3 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-users"></i> 顧客マスタ
+        </button>
+        <button id="tabBtn_templates" onclick="switchTab('templates')" class="py-3 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-bolt"></i> 見積テンプレ
+        </button>
+        <button id="tabBtn_office" onclick="switchTab('office')" class="py-3 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-building-columns"></i> 事務所マスタ
+        </button>
+        <button id="tabBtn_sync" onclick="switchTab('sync')" class="py-3 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-cloud text-blue-600"></i> クラウド同期・ライセンス
+        </button>
+      </div>
+
+      <div class="py-2 flex flex-wrap items-center gap-2">
+        <button id="btnSelectedJikenbo" onclick="openJikenboPreview()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-check-square"></i> <span id="selectedJikenboLabel">表示中を事件簿PDF出力</span>
+        </button>
+        <button id="btnShokumuLedger" onclick="openShokumuLedgerPreview()" class="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-file-shield"></i> 職務上台帳
+        </button>
+        <button id="btnAddCase" onclick="openCaseModal()" class="bg-sky-700 hover:bg-sky-600 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-plus"></i> 新規案件を登録
+          <span id="btnAddCaseRemainBadge" class="hidden bg-sky-900 text-sky-200 px-1.5 py-0.5 rounded text-[10px] font-bold">残5件</span>
+        </button>
+        <button id="btnAddCustomer" onclick="openCustomerModal()" class="hidden bg-sky-700 hover:bg-sky-600 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-user-plus"></i> 新規顧客を登録
+        </button>
+        <button id="btnAddTemplate" onclick="openTemplateModal()" class="hidden bg-sky-700 hover:bg-sky-600 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-plus"></i> 新規見積テンプレートを追加
+        </button>
+        <button id="btnAddDocPreset" onclick="openDocPresetModal()" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-plus"></i> 新規プリセットを作成
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== タブ1: 案件管理一覧 ==================== -->
+    <section id="sec_cases" class="bg-white rounded-b-xl shadow-sm border border-slate-200 p-4 sm:p-5">
+      <div class="flex flex-wrap gap-2.5 mb-4 justify-between items-center">
+        <div class="flex flex-wrap gap-2 items-center flex-1">
+          <div class="relative w-full sm:w-72">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+            <input type="text" id="searchCase" oninput="renderCases()" placeholder="受託番号・依頼者名・件名・職務上No..." class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600">
+          </div>
+          <select id="filterStatus" onchange="renderCases()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-600">
+            <option value="">すべてのステータス</option>
+            <option value="相談・見積中">相談・見積中</option>
+            <option value="申請中">申請中</option>
+            <option value="入金待ち">入金待ち</option>
+            <option value="完了">完了</option>
+            <option value="保留">保留</option>
+            <option value="キャンセル">キャンセル</option>
+          </select>
+          <select id="sortSelect" onchange="onSortSelectChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-sky-600">
+            <option value="caseNumber_desc">並替：受託番号（新しい順）</option>
+            <option value="caseNumber_asc">並替：受託番号（古い順）</option>
+            <option value="status_asc">並替：ステータス順（進行順）</option>
+            <option value="status_desc">並替：ステータス順（逆順）</option>
+            <option value="acceptDate_desc">並替：受任日（新しい順）</option>
+            <option value="acceptDate_asc">並替：受任日（古い順）</option>
+            <option value="grandTotal_desc">並替：総合計（高い順）</option>
+            <option value="grandTotal_asc">並替：総合計（低い順）</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-slate-500">
+          <div class="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+            <button type="button" id="btnCaseViewTable" onclick="setCaseListMode('table')" class="px-2.5 py-1 rounded text-xs font-bold bg-sky-700 text-white"><i class="fa-solid fa-table"></i> 表</button>
+            <button type="button" id="btnCaseViewCard" onclick="setCaseListMode('card')" class="px-2.5 py-1 rounded text-xs font-semibold text-slate-600 hover:bg-slate-200"><i class="fa-solid fa-grip"></i> カード</button>
+          </div>
+          <span id="selectionCountInfo" class="font-semibold text-sky-800">選択中: 0件</span>
+          <button onclick="clearCaseSelection()" id="btnClearSelect" class="hidden text-rose-600 hover:underline">選択解除</button>
+        </div>
+      </div>
+
+      <!-- PCテーブル表示 -->
+      <div id="caseTableWrap" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-xs border-y border-slate-200 select-none">
+              <th class="py-3 px-2.5 text-center w-10">
+                <input type="checkbox" id="selectAllCases" onchange="toggleSelectAllCases(this.checked)" class="rounded text-sky-600 w-4 h-4 cursor-pointer" title="表示中の案件をすべて選択/解除">
+              </th>
+              <th onclick="toggleColumnSort('caseNumber')" class="py-3 px-2.5 font-semibold w-28 whitespace-nowrap cursor-pointer hover:bg-slate-200/70 transition">
+                受託番号 <span id="sortIcon_caseNumber" class="text-sky-700 ml-0.5">▼</span>
+              </th>
+              <th onclick="toggleColumnSort('status')" class="py-3 px-2.5 font-semibold w-32 text-center whitespace-nowrap cursor-pointer hover:bg-slate-200/70 transition">
+                ステータス <span id="sortIcon_status" class="text-slate-400 ml-0.5">↕</span>
+              </th>
+              <th onclick="toggleColumnSort('acceptDate')" class="py-3 px-2.5 font-semibold w-24 whitespace-nowrap cursor-pointer hover:bg-slate-200/70 transition">
+                受任日 <span id="sortIcon_acceptDate" class="text-slate-400 ml-0.5">↕</span>
+              </th>
+              <th class="py-3 px-2.5 font-semibold">依頼者名（顧客番号）</th>
+              <th class="py-3 px-2.5 font-semibold">業務内容（件名） / 提出先・職務上請求書No</th>
+              <th class="py-3 px-2.5 font-semibold text-right w-24 whitespace-nowrap">報酬小計</th>
+              <th class="py-3 px-2.5 font-semibold text-right w-24 whitespace-nowrap">立替実費</th>
+              <th onclick="toggleColumnSort('grandTotal')" class="py-3 px-2.5 font-semibold text-right w-28 whitespace-nowrap cursor-pointer hover:bg-slate-200/70 transition">
+                総合計(税込) <span id="sortIcon_grandTotal" class="text-slate-400 ml-0.5">↕</span>
+              </th>
+              <th class="py-3 px-2.5 font-semibold text-center w-64 whitespace-nowrap">帳票出力・必要書類＆委任状</th>
+              <th class="py-3 px-2.5 font-semibold text-center w-20 whitespace-nowrap">編集</th>
+            </tr>
+          </thead>
+          <tbody id="caseTableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- スマホ・カード表示 -->
+      <div id="caseCardWrap" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== タブ2: 必要書類・委任状・案内文作成 ==================== -->
+    <section id="sec_docgen" class="hidden bg-slate-50 rounded-b-xl shadow-sm border border-slate-200 p-4 sm:p-5">
+      <div class="bg-white rounded-xl border border-emerald-200 p-4 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
+          <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5">
+            <i class="fa-solid fa-link"></i> 事件簿から自動連動
+          </span>
+          <select id="dg_caseSelector" onchange="onSelectCaseForDocGen(this.value)" class="flex-1 max-w-xl text-xs sm:text-sm font-semibold border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="">-- 事件簿の案件を選択して自動入力（未選択でも自由作成可能） --</option>
+          </select>
+          <span id="dg_linkedStatusBadge" class="text-xs font-semibold text-slate-500"></span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs">
+            <button type="button" id="dg_modeScrivenerBtn" onclick="switchDocGenOfficeMode('scrivener')" class="px-2.5 py-1 rounded-md font-bold bg-emerald-600 text-white transition">
+              行政書士名義
+            </button>
+            <button type="button" id="dg_modeSubBtn" onclick="switchDocGenOfficeMode('sub')" class="px-2.5 py-1 rounded-md font-bold text-slate-600 hover:text-slate-900 transition">
+              サブ名義(マスタ連動)
+            </button>
+          </div>
+
+          <button type="button" onclick="saveDocGenToCurrentCase()" class="bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-floppy-disk"></i> この案件に保存
+          </button>
+
+          <button type="button" onclick="saveCurrentDocGenAsPreset()" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-sliders"></i> プリセット保存
+          </button>
+
+          <button type="button" onclick="openDocGenPrintPreview()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow-md flex items-center gap-2 transition">
+            <i class="fa-solid fa-print"></i> A4一括印刷 / PDF出力
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col xl:flex-row gap-6">
+        <aside class="w-full xl:w-[490px] shrink-0 flex flex-col gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                STEP 1：業務プリセットを選択
+              </h2>
+              <button type="button" onclick="switchTab('docpresets')" class="text-[11px] text-emerald-700 hover:underline font-bold">
+                <i class="fa-solid fa-pen-to-square"></i> プリセットを編集・追加
+              </button>
+            </div>
+            <div id="dg_presetButtonsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 text-xs font-bold">
+              <button type="button" id="dgSubTabBtn_client" onclick="switchDocGenSubTab('client')" class="py-3 px-2 text-center border-b-2 border-emerald-600 text-emerald-700 bg-white transition">
+                ① 依頼者・基本情報
+              </button>
+              <button type="button" id="dgSubTabBtn_docs" onclick="switchDocGenSubTab('docs')" class="py-3 px-2 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                ② 必要書類 (<span id="dg_activeDocCount">0</span>)
+              </button>
+              <button type="button" id="dgSubTabBtn_poa" onclick="switchDocGenSubTab('poa')" class="py-3 px-2 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                ③ 委任状・案内文
+              </button>
+            </div>
+
+            <div class="p-4 max-h-[680px] overflow-y-auto space-y-4 text-xs">
+              <div id="dgSubSec_client" class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-slate-800">ご依頼者（宛名・委任者）の情報</h3>
+                  <button type="button" onclick="clearDocGenClientFields()" class="text-[11px] text-slate-500 hover:text-rose-600 underline">依頼者欄を空欄にする</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="col-span-2">
+                    <label class="block font-semibold text-slate-600 mb-1">氏名 または 法人名・代表者名</label>
+                    <input type="text" id="dg_clientName" oninput="onDocGenFieldInput()" placeholder="例：山田 太郎 / 株式会社○○" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">敬称</label>
+                    <select id="dg_clientHonorific" onchange="onDocGenFieldInput()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                      <option value="様">様</option>
+                      <option value="御中">御中</option>
+                      <option value="殿">殿</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">郵便番号</label>
+                    <input type="text" id="dg_clientZip" oninput="onDocGenFieldInput()" placeholder="100-0001" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                  </div>
+                  <div class="col-span-2">
+                    <label class="block font-semibold text-slate-600 mb-1">電話番号（委任状印字用）</label>
+                    <input type="text" id="dg_clientTel" oninput="onDocGenFieldInput()" placeholder="090-0000-0000" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">ご住所（本店所在地）</label>
+                  <input type="text" id="dg_clientAddress" oninput="onDocGenFieldInput()" placeholder="東京都…" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="font-semibold text-slate-600">生年月日（委任状用）</label>
+                      <label class="flex items-center gap-1 text-[10px] text-slate-500 cursor-pointer">
+                        <input type="checkbox" id="dg_showBirthDate" onchange="onDocGenFieldInput()" checked class="accent-emerald-600">
+                        <span>表示</span>
+                      </label>
+                    </div>
+                    <input type="text" id="dg_clientBirthDate" oninput="onDocGenFieldInput()" placeholder="昭和50年4月1日" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">書類発行日</label>
+                    <input type="date" id="dg_issueDate" oninput="onDocGenFieldInput()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">対象案件名（送付状・チェックリスト見出し）</label>
+                  <input type="text" id="dg_caseReference" oninput="onDocGenFieldInput()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">ご返送期限の目安・ご案内コメント</label>
+                  <input type="text" id="dg_returnDeadline" oninput="onDocGenFieldInput()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                </div>
+              </div>
+
+              <div id="dgSubSec_docs" class="hidden space-y-4">
+                <p class="text-slate-600 leading-relaxed">チェックONの書類が出力されます。「お客様ご準備」と「当事務所代行」を切り替えたり、▲▼で並び替えが可能です。</p>
+                <div id="dg_docsListContainer" class="space-y-2.5"></div>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-dashed border-slate-300 space-y-2">
+                  <div class="font-bold text-slate-700 flex items-center gap-1">
+                    <i class="fa-solid fa-plus text-emerald-600"></i> 新規書類アイテムを追加
+                  </div>
+                  <input type="text" id="dg_newDocName" placeholder="書類名（例：遺産分割協議書、賃貸借契約書写し）" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg">
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <select id="dg_newDocAssignee" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                      <option value="client">お客様ご準備</option>
+                      <option value="office">当事務所代行</option>
+                      <option value="received">受領済</option>
+                    </select>
+                    <input type="text" id="dg_newDocLocation" value="市区町村役場" placeholder="取得場所" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                    <input type="number" id="dg_newDocCopies" value="1" min="1" placeholder="通数" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                  </div>
+                  <div class="flex gap-2">
+                    <input type="text" id="dg_newDocNote" placeholder="注意事項・備考" class="flex-1 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg">
+                    <button type="button" onclick="addDocGenDocumentItem()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg shrink-0">追加</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="dgSubSec_poa" class="hidden space-y-4">
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
+                  <label class="block font-bold text-emerald-950">委任者（ご依頼者）署名欄の出力モード</label>
+                  <div class="space-y-1.5">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="dg_sigMode" value="auto_print" checked onchange="onDocGenFieldInput()" class="accent-emerald-600">
+                      <span class="font-medium text-slate-800">① 記名押印用（住所・氏名を印字する）</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="dg_sigMode" value="blank" onchange="onDocGenFieldInput()" class="accent-emerald-600">
+                      <span class="font-medium text-slate-800">② 自署用（住所・氏名を空欄にする）</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="dg_sigMode" value="pencil_guide" onchange="onDocGenFieldInput()" class="accent-emerald-600">
+                      <span class="font-medium text-slate-800">③ なぞり書き・見本ガイド（薄いグレー文字で印字）</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">押印マーク</label>
+                    <select id="dg_sealType" onchange="onDocGenFieldInput()" class="w-full px-2 py-2 border border-slate-300 rounded-lg bg-white">
+                      <option value="実印">実印（丸枠）</option>
+                      <option value="認印">認印（丸枠）</option>
+                      <option value="印">印（丸枠）</option>
+                      <option value="署名のみ">押印枠なし</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">委任日の表記</label>
+                    <select id="dg_poaDateMode" onchange="onDocGenFieldInput()" class="w-full px-2 py-2 border border-slate-300 rounded-lg bg-white">
+                      <option value="blank_era">令和　年　月　日</option>
+                      <option value="specified">発行日を印字</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">委任状の枚数</label>
+                    <select id="dg_poaCopiesCount" onchange="onDocGenFieldInput()" class="w-full px-2 py-2 border border-slate-300 rounded-lg bg-white">
+                      <option value="1">1枚出力</option>
+                      <option value="2">2枚出力</option>
+                      <option value="3">3枚出力</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">対象表示枠の見出し</label>
+                  <input type="text" id="dg_targetLabel" oninput="onDocGenFieldInput()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg mb-2">
+                  <label class="block font-semibold text-slate-600 mb-1">対象案件・被相続人・車両・不動産等の詳細記載</label>
+                  <textarea rows="4" id="dg_targetText" oninput="onDocGenFieldInput()" class="w-full px-3 py-2 border border-slate-300 rounded-lg leading-relaxed"></textarea>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label class="font-semibold text-slate-600">委任事項（箇条書き）</label>
+                    <label class="flex items-center gap-1 text-[11px] text-emerald-700 font-medium cursor-pointer">
+                      <input type="checkbox" id="dg_includeIncidental" checked onchange="onDocGenFieldInput()" class="accent-emerald-600">
+                      <span>附帯事項を自動付与</span>
+                    </label>
+                  </div>
+                  <div id="dg_poaItemsContainer" class="space-y-2"></div>
+                  <div class="flex gap-2 pt-1">
+                    <input type="text" id="dg_newPoaItemText" placeholder="新しい委任事項を追加…" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg">
+                    <button type="button" onclick="addDocGenPoaItem()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg shrink-0">追加</button>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 space-y-3">
+                  <h4 class="font-bold text-slate-700">ご案内状（送付状）の件名・挨拶文・同封物</h4>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">送付状 件名</label>
+                    <input type="text" id="dg_subjectTitle" oninput="onDocGenFieldInput()" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">送付状 挨拶文</label>
+                    <textarea rows="4" id="dg_greetingText" oninput="onDocGenFieldInput()" class="w-full px-3 py-2 border border-slate-300 rounded-lg leading-relaxed"></textarea>
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">同封書類のご案内メモ</label>
+                    <textarea rows="3" id="dg_enclosedNotes" oninput="onDocGenFieldInput()" class="w-full px-3 py-2 border border-slate-300 rounded-lg leading-relaxed"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col gap-4 min-w-0">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button type="button" id="dgPreviewTab_all" onclick="setDocGenPreviewTab('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs transition">全帳票</button>
+              <button type="button" id="dgPreviewTab_cover" onclick="setDocGenPreviewTab('cover')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">① ご案内状</button>
+              <button type="button" id="dgPreviewTab_checklist" onclick="setDocGenPreviewTab('checklist')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">② 必要書類リスト</button>
+              <button type="button" id="dgPreviewTab_poa" onclick="setDocGenPreviewTab('poa')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">③ 委任状 (<span id="dg_poaTabCount">1</span>枚)</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span class="text-slate-500 font-semibold">印刷対象:</span>
+              <label class="flex items-center gap-1 cursor-pointer font-medium">
+                <input type="checkbox" id="dg_printCover" checked onchange="renderDocGenPreviewSheets()" class="accent-emerald-600 rounded">
+                <span>① ご案内状</span>
+              </label>
+              <label class="flex items-center gap-1 cursor-pointer font-medium">
+                <input type="checkbox" id="dg_printChecklist" checked onchange="renderDocGenPreviewSheets()" class="accent-emerald-600 rounded">
+                <span>② 必要書類</span>
+              </label>
+              <label class="flex items-center gap-1 cursor-pointer font-medium">
+                <input type="checkbox" id="dg_printPoa" checked onchange="renderDocGenPreviewSheets()" class="accent-emerald-600 rounded">
+                <span>③ 委任状</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="dg_previewSheetsContainer" class="a4-preview-scroll flex flex-col items-center gap-8 pb-8"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ3: 書類・委任状プリセット管理 ==================== -->
+    <section id="sec_docpresets" class="hidden bg-white rounded-b-xl shadow-sm border border-slate-200 p-5">
+      <div class="mb-5 flex flex-wrap justify-between items-center gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-emerald-600"></i> 必要書類・委任状・案内文プリセット管理
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">6つの初期プリセットを自由に変更したり、新しい業務プリセットを作成・同期保存できます。</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="resetDocPresetsToDefault()" class="text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300 px-3 py-2 rounded-lg transition">
+            <i class="fa-solid fa-rotate-left"></i> 初期6種に戻す
+          </button>
+          <button type="button" onclick="openDocPresetModal()" class="text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-600 px-4 py-2 rounded-lg shadow flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus"></i> 新規プリセット作成
+          </button>
+        </div>
+      </div>
+      <div id="docPresetsGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== タブ4: 顧客マスタ一覧 ==================== -->
+    <section id="sec_customers" class="hidden bg-white rounded-b-xl shadow-sm border border-slate-200 p-5">
+      <div class="flex flex-wrap gap-3 mb-4 justify-between items-center">
+        <div class="flex flex-wrap gap-3 items-center flex-1">
+          <div class="relative w-full sm:w-80">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+            <input type="text" id="searchCust" oninput="renderCustomers()" placeholder="顧客番号・氏名・法人名・担当者・所在地で検索..." class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-600">
+          </div>
+          <select id="filterCustTitle" onchange="renderCustomers()" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-600">
+            <option value="">すべての区分（様 / 御中）</option>
+            <option value="御中">法人（御中）</option>
+            <option value="様">個人（様）</option>
+          </select>
+        </div>
+        <div class="text-xs font-semibold text-sky-800 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200">
+          <i class="fa-solid fa-hand-pointer mr-1"></i> 行をクリックすると過去の受託案件履歴を表示
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-xs border-y border-slate-200">
+              <th class="py-3 px-3 font-semibold w-20 whitespace-nowrap">顧客番号</th>
+              <th class="py-3 px-3 font-semibold">依頼者名（敬称）</th>
+              <th class="py-3 px-3 font-semibold">代表者・担当者</th>
+              <th class="py-3 px-3 font-semibold">郵便番号・所在地</th>
+              <th class="py-3 px-3 font-semibold">電話番号 / メール</th>
+              <th class="py-3 px-3 font-semibold text-center w-28 whitespace-nowrap">受託履歴</th>
+              <th class="py-3 px-3 font-semibold text-center w-24 whitespace-nowrap">操作</th>
+            </tr>
+          </thead>
+          <tbody id="custTableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== タブ5: 見積・請求テンプレート管理 ==================== -->
+    <section id="sec_templates" class="hidden bg-white rounded-b-xl shadow-sm border border-slate-200 p-5">
+      <div class="mb-4">
+        <h3 class="font-bold text-base text-slate-800">見積・請求テンプレート一覧（案件登録時にワンクリックで呼び出せます）</h3>
+        <p class="text-xs text-slate-500">よく受託する業務の「件名・提出先・報酬項目・実費立替金・定型備考」を自由に追加・編集・同期保存できます。</p>
+      </div>
+      <div id="templateGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== タブ6: 事務所マスタ設定 ==================== -->
+    <section id="sec_office" class="hidden bg-white rounded-b-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="max-w-4xl mx-auto">
+        <div class="border-b border-slate-200 pb-4 mb-6 flex flex-wrap justify-between items-center gap-4">
+          <div>
+            <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-building-columns text-sky-700"></i> 事務所マスタ設定（帳票印字・角印・振込口座・委任状連動）
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              設定した事務所情報・インボイス登録番号・振込口座・角印が、全帳票（見積・請求・領収・完了報告・事件簿・職務上台帳・案内状・委任状）へ自動反映されます。
+            </p>
+          </div>
+          <button type="button" onclick="saveOfficeMasterFromForm()" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-5 py-2.5 rounded-lg shadow flex items-center gap-2 text-sm transition">
+            <i class="fa-solid fa-floppy-disk"></i> 事務所マスタを保存する
+          </button>
+        </div>
+
+        <form id="officeMasterForm" onsubmit="event.preventDefault(); saveOfficeMasterFromForm();" class="space-y-6 text-sm">
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
+            <h4 class="font-bold text-slate-700 text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-id-card text-sky-700"></i> 1. 事務所基本情報・インボイス登録番号
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">事務所名称 <span class="text-red-500">*</span></label>
+                <input type="text" id="om_officeName" required class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">代表者肩書・氏名 <span class="text-red-500">*</span></label>
+                <div class="flex gap-2">
+                  <input type="text" id="om_repTitle" placeholder="代表" class="w-28 border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                  <input type="text" id="om_repName" required class="flex-1 border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">郵便番号</label>
+                <input type="text" id="om_zip" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">事務所所在地</label>
+                <input type="text" id="om_address" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">電話番号 (TEL)</label>
+                <input type="text" id="om_tel" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">FAX番号（任意）</label>
+                <input type="text" id="om_fax" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">メールアドレス</label>
+                <input type="text" id="om_email" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">適格請求書発行事業者番号</label>
+                <input type="text" id="om_invoiceNo" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono bg-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">所属単位会表示（台帳用）</label>
+                <input type="text" id="om_association" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">サブ名義・屋号（案内状/委任状切替用・任意）</label>
+                <input type="text" id="om_subOfficeName" placeholder="例：不動産連携名義・兼業屋号" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">サブ名義 肩書 / メール（任意）</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="om_subRepTitle" placeholder="肩書" class="w-1/2 border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-xs">
+                  <input type="text" id="om_subEmail" placeholder="サブEmail" class="w-1/2 border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-xs">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+            <h4 class="font-bold text-slate-700 text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-money-check-dollar text-sky-700"></i> 2. 振込先口座マスタ
+            </h4>
+            <p class="text-xs text-slate-500">「金融機関・支店名 / 預金種別・口座番号 / 口座名義」の形式で最大3つ登録できます。</p>
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">振込先口座 1（メイン口座）</label>
+                <input type="text" id="om_bank1" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-xs sm:text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">振込先口座 2（サブ口座）</label>
+                <input type="text" id="om_bank2" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-xs sm:text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">振込先口座 3（予備口座・任意）</label>
+                <input type="text" id="om_bank3" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-xs sm:text-sm">
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
+            <h4 class="font-bold text-slate-700 text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-stamp text-rose-600"></i> 3. 角印（職印）設定（文字自動生成 または 印影画像）
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-8 space-y-3">
+                <div class="grid grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">右列（肩書等）</label>
+                    <input type="text" id="om_stampCol1" oninput="updateOfficeStampPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-center font-serif font-bold">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">中列（氏名等）</label>
+                    <input type="text" id="om_stampCol2" oninput="updateOfficeStampPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-center font-serif font-bold">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">左列（之印等）</label>
+                    <input type="text" id="om_stampCol3" oninput="updateOfficeStampPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-center font-serif font-bold">
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <label class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1.5 shadow-sm transition">
+                    <i class="fa-solid fa-image text-rose-500"></i> 独自の角印画像(PNG/JPG)をアップロード
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadCustomStamp(event)">
+                  </label>
+                  <button type="button" onclick="clearCustomStampImage()" class="text-xs text-slate-500 hover:text-rose-600 underline">
+                    画像を解除して自動生成角印に戻す
+                  </button>
+                </div>
+              </div>
+
+              <div class="md:col-span-4 flex flex-col items-center justify-center bg-white p-4 rounded-xl border border-slate-200">
+                <span class="text-[11px] text-slate-400 mb-2">帳票印字プレビュー</span>
+                <div id="officeStampPreviewBox" class="flex items-center justify-center p-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-6 py-2.5 rounded-lg shadow flex items-center gap-2 transition">
+              <i class="fa-solid fa-floppy-disk"></i> 事務所マスタ設定を保存する
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== タブ7: クラウド同期・ライセンス・バックアップ設定 ==================== -->
+    <section id="sec_sync" class="hidden bg-white rounded-b-xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="max-w-4xl mx-auto space-y-6">
+
+        <!-- 1. ライセンス・製品版アンロック -->
+        <div id="settingsLicenseCard" class="bg-amber-50 rounded-xl border border-amber-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base text-amber-950 flex items-center gap-2">
+              <i class="fa-solid fa-key text-amber-600"></i> ライセンス状態・製品版アンロック
+            </h3>
+            <span id="licenseStatusBadge" class="text-xs bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full font-bold">無料体験版</span>
+          </div>
+
+          <p id="licenseStatusDesc" class="text-xs text-slate-700 leading-relaxed">
+            現在は無料体験版です（初期ダミー案件5件を含めて合計10件まで登録可能）。製品版アンロックコードを入力すると、初期ダミー案件のみ自動削除され、ご入力済みのデータはそのまま残って件数無制限でご利用いただけます。
+          </p>
+
+          <div id="settingsUnlockBox" class="space-y-3">
+            <div class="bg-white border border-amber-200 rounded-lg p-3.5 space-y-2.5">
+              <div class="text-xs font-bold text-slate-700">1. 製品版アンロックコードのご購入</div>
+              <p class="text-xs text-slate-500">以下の販売ページよりご購入いただくと、アンロックコード（GYS-XXXX-XXXX-XXXX）を発行いたします。Googleドライブ同期をご利用の場合、PC版・スマホ版のどちらか一方で解除すれば両端末に自動反映されます。</p>
+              <div class="flex flex-wrap gap-2">
+                <a href="https://note.com/kubolabo/n/n2c975ceaaa85" target="_blank" rel="noopener noreferrer"
+                  class="no-underline px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> note販売ページを開く
+                </a>
+              </div>
+            </div>
+
+            <div class="bg-white border border-amber-200 rounded-lg p-3.5 space-y-2.5">
+              <div class="text-xs font-bold text-slate-700">2. アンロックコードを入力して制限解除</div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="settingsUnlockCode" placeholder="例: GYS-XXXX-XXXX-XXXX"
+                  class="flex-1 p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-mono uppercase focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                <button type="button" onclick="submitUnlockCode('settings')"
+                  class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg text-xs sm:text-sm font-bold shadow-xs transition whitespace-nowrap shrink-0">
+                  アンロックを実行
+                </button>
+              </div>
+              <p id="settingsUnlockError" class="hidden text-xs font-bold text-rose-600"></p>
+            </div>
+          </div>
+
+          <div id="licenseUnlockedInfo" class="hidden bg-white border border-emerald-200 rounded-lg p-3.5 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+              <span id="licenseUnlockedDetail" class="font-bold text-emerald-800">製品版（登録件数無制限）として有効化されています。</span>
+            </div>
+            <code id="licenseUnlockedCode" class="text-[11px] font-mono text-slate-500"></code>
+          </div>
+        </div>
+
+        <!-- 2. PC・スマホ かんたんクラウド同期（Googleドライブ appDataFolder） -->
+        <div class="bg-blue-50 rounded-xl border border-blue-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="min-w-0 space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-bold text-base text-blue-950 flex items-center gap-2">
+                  <i class="fa-solid fa-cloud text-blue-600"></i> PC・スマホ かんたんGoogleドライブ同期
+                </h3>
+                <span id="syncBadgePill" class="text-xs bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full font-bold">未連携（ローカルのみ）</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                お客様ご自身の <strong>Googleドライブ専用隠し領域（appDataFolder）</strong> に端末別ログ（<code>gyosei_dev_*.jsonl</code>）を保存し、PC版(.exe)とスマホ版(Android / iPhone)を自動同期します。<br>
+                外部サーバーへデータを預けず、オフライン時に両端末で同時編集しても上書き消失が起きない安全設計です。
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-2 shrink-0" id="syncActionsDisconnected">
+              <button type="button" onclick="connectGoogleSync()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition whitespace-nowrap">
+                <i class="fa-brands fa-google"></i> Googleアカウントで同期をONにする
+              </button>
+            </div>
+
+            <div class="hidden flex flex-col gap-2 shrink-0" id="syncActionsConnected">
+              <button type="button" onclick="syncGoogleNow(false)" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition whitespace-nowrap">
+                <i class="fa-solid fa-rotate"></i> 今すぐ同期する
+              </button>
+              <button type="button" onclick="disconnectGoogleSync()" class="px-4 py-1.5 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+                <i class="fa-solid fa-link-slash"></i> 同期を解除
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-blue-200 rounded-lg p-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div>
+              <span class="text-slate-400 block text-[10px]">連携アカウント</span>
+              <strong id="syncAccountEmail" class="text-slate-800 truncate block">未連携</strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px]">最終同期 / 同期端末数</span>
+              <strong id="syncLastTime" class="text-slate-800 block">―</strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px]">この端末のID</span>
+              <code id="syncDeviceId" class="text-slate-700 font-mono block">読み込み中...</code>
+            </div>
+          </div>
+
+          <!-- 販売者・テスト用 OAuth設定（組み込みClient ID設定済みの配布版では自動非表示） -->
+          <div id="syncDevConfigWrapper" class="hidden border-t border-blue-200 pt-3">
+            <button type="button" onclick="toggleDevSyncConfig()" class="text-xs font-bold text-blue-700 hover:underline flex items-center gap-1">
+              <i class="fa-solid fa-chevron-down"></i> 販売者・テスト用：Google OAuth クライアントID設定（配布前に組み込めば非表示）
+            </button>
+            <div id="syncDevConfigBox" class="hidden mt-3 bg-white border border-blue-200 rounded-lg p-3.5 space-y-2.5">
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                配布前に PC版は <code class="font-mono">Program.cs</code>、スマホ版PWAは <code class="font-mono">config.js</code> に同じ Google Cloud プロジェクトのクライアントIDを組み込むと、購入者はこの設定欄を見ずに1ボタンで連携できます。テスト中はここで直接入力してすぐ動作確認できます。
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Google OAuth クライアントID</label>
+                  <input type="text" id="inputGoogleClientId" placeholder="xxxxxxxxxxxx.apps.googleusercontent.com" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono">
+                </div>
+                <div class="pc-only-el">
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">クライアントシークレット（PCデスクトップ用）</label>
+                  <input type="password" id="inputGoogleClientSecret" placeholder="GOCSPX-..." class="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono">
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button type="button" onclick="saveGoogleDevConfig()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold">
+                  OAuth設定を保存
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. PCローカル保存フォルダ ＆ 自動バックアップ（PC版専用） -->
+        <div class="pc-only-el bg-slate-50 rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-folder-open text-sky-700"></i> PCローカルデータ・自動バックアップ管理
+          </h3>
+          <p class="text-xs text-slate-600">
+            すべての操作履歴は実行ファイルと同じフォルダ内の <code>data\events\</code> に自動保存され、起動時・終了時に <code>data\backups\</code> へ最大30世代の自動バックアップを作成します。
+          </p>
+          <div class="bg-white border border-slate-200 rounded-lg p-3 text-xs font-mono text-slate-700 break-all" id="pcDataDirPath">data/</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openPcDataFolder()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-folder-tree"></i> データ保存フォルダを開く
+            </button>
+            <button type="button" onclick="createPcBackupNow()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-halved"></i> 今すぐバックアップを作成
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== モーダル: 製品版アンロック（体験版上限・解除） ==================== -->
+  <div id="unlockModal" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-[70] p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <h3 id="unlockModalTitle" class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-unlock-keyhole text-amber-400"></i> 製品版へのアンロック
+        </h3>
+        <button type="button" onclick="closeUnlockModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <p id="unlockModalDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold text-amber-950">1. 製品版アンロックコードを購入する</div>
+          <p class="text-xs text-slate-600">ご購入後にお渡しするアンロックコード（GYS-XXXX-XXXX-XXXX）を入力すると、PC版・スマホ版ともに件数無制限でご利用いただけます。</p>
+          <a href="https://note.com/kubolabo/n/n2c975ceaaa85" target="_blank" rel="noopener noreferrer"
+            class="no-underline inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> note販売ページを開く
+          </a>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">2. アンロックコードを入力</label>
+          <input type="text" id="modalUnlockCode" placeholder="GYS-XXXX-XXXX-XXXX"
+            class="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg text-base font-mono uppercase tracking-wider focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+          <p id="modalUnlockError" class="hidden text-xs font-bold text-rose-600"></p>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeUnlockModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">閉じる</button>
+          <button type="button" onclick="submitUnlockCode('modal')" class="px-5 py-2 text-xs sm:text-sm font-bold text-slate-950 bg-amber-500 hover:bg-amber-400 rounded-lg shadow">
+            アンロックを実行
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル: 必要書類・委任状プリセット作成・編集 ==================== -->
+  <div id="docPresetModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-2 sm:p-4 no-print">
+    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[94vh]">
+      <div class="bg-slate-900 text-white px-6 py-3.5 flex justify-between items-center">
+        <h3 id="dpModalTitle" class="font-bold text-base sm:text-lg flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-emerald-400"></i> 書類・委任状プリセットの編集・作成
+        </h3>
+        <button onclick="closeDocPresetModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <form id="docPresetForm" onsubmit="saveDocPresetModal(event)" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <input type="hidden" id="dp_id">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">プリセット正式名称 <span class="text-red-500">*</span></label>
+            <input type="text" id="dp_name" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white">
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ボタン表示名（短縮名） <span class="text-red-500">*</span></label>
+            <input type="text" id="dp_shortName" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 bg-white">
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">アイコン / 押印初期値</label>
+            <div class="flex gap-1.5">
+              <select id="dp_icon" class="w-1/2 border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-xs">
+                <option value="fa-scale-balanced">天秤(相続)</option>
+                <option value="fa-car">自動車</option>
+                <option value="fa-earth-asia">地球(入管)</option>
+                <option value="fa-briefcase">カバン(古物)</option>
+                <option value="fa-house">家(不動産)</option>
+                <option value="fa-building">ビル(許認可)</option>
+                <option value="fa-file-signature">書類</option>
+              </select>
+              <select id="dp_sealType" class="w-1/2 border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-xs">
+                <option value="実印">実印</option>
+                <option value="認印">認印</option>
+                <option value="印">印</option>
+                <option value="署名のみ">枠なし</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+            <h4 class="font-bold text-xs text-slate-700">1. 送付状（ご案内状）の初期テキスト</h4>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">送付状 件名</label>
+              <input type="text" id="dp_subjectTitle" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">挨拶文</label>
+              <textarea rows="4" id="dp_greetingText" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white leading-relaxed"></textarea>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+            <h4 class="font-bold text-xs text-slate-700">2. 委任状の対象表示枠の初期テキスト</h4>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">対象表示枠の見出しラベル</label>
+              <input type="text" id="dp_targetLabel" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">対象表示枠の初期テキスト</label>
+              <textarea rows="4" id="dp_defaultTargetText" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white leading-relaxed"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-emerald-950">3. プリセットの必要書類リスト</span>
+            <button type="button" onclick="addDpModalDocRow()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded">＋ 書類行を追加</button>
+          </div>
+          <div id="dp_docsRowsContainer" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="bg-sky-50/60 p-3.5 rounded-xl border border-sky-200 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-sky-950">4. プリセットの委任事項リスト</span>
+            <button type="button" onclick="addDpModalPoaRow()" class="text-xs bg-sky-700 hover:bg-sky-600 text-white font-bold px-2.5 py-1 rounded">＋ 委任事項を追加</button>
+          </div>
+          <div id="dp_poaRowsContainer" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-3">
+          <button type="button" onclick="closeDocPresetModal()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold">キャンセル</button>
+          <button type="submit" class="px-6 py-2 text-white bg-emerald-700 hover:bg-emerald-600 font-bold rounded-lg shadow text-xs sm:text-sm">プリセットを保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル: 見積・請求テンプレート追加・編集 ==================== -->
+  <div id="templateModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-2 sm:p-4 no-print">
+    <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="bg-slate-900 text-white px-6 py-3.5 flex justify-between items-center">
+        <h3 id="tplModalTitle" class="font-bold text-base sm:text-lg flex items-center gap-2">
+          <i class="fa-solid fa-bolt text-amber-400"></i> 見積・請求テンプレートの登録・編集
+        </h3>
+        <button onclick="closeTemplateModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <form id="templateForm" onsubmit="saveTemplateModal(event)" class="p-6 overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="tm_id">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ボタン表示名 <span class="text-red-500">*</span></label>
+            <input type="text" id="tm_label" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+          </div>
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">自動入力される件名 <span class="text-red-500">*</span></label>
+            <input type="text" id="tm_subject" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">提出先</label>
+            <input type="text" id="tm_submissionTo" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-sky-50/60 p-3.5 rounded-lg border border-sky-200 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-sky-900">報酬項目（税抜）</span>
+              <button type="button" onclick="addTplRewardRow()" class="text-xs bg-sky-100 hover:bg-sky-200 text-sky-800 font-semibold px-2.5 py-1 rounded">＋ 行追加</button>
+            </div>
+            <div id="tplRewardRows" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+          </div>
+
+          <div class="bg-emerald-50/60 p-3.5 rounded-lg border border-emerald-200 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-emerald-900">実費・立替金項目</span>
+              <button type="button" onclick="addTplExpenseRow()" class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold px-2.5 py-1 rounded">＋ 行追加</button>
+            </div>
+            <div id="tplExpenseRows" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">定型備考（任意）</label>
+          <input type="text" id="tm_note" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-3">
+          <button type="button" onclick="closeTemplateModal()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">キャンセル</button>
+          <button type="submit" class="px-6 py-2 text-white bg-sky-700 hover:bg-sky-600 font-semibold rounded-lg shadow">テンプレートを保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル: 顧客別 過去の受託案件履歴 ==================== -->
+  <div id="customerHistoryModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-2 sm:p-4 no-print">
+    <div class="bg-white rounded-xl shadow-2xl max-w-5xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <div>
+          <h3 id="histModalTitle" class="font-bold text-base sm:text-lg flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-sky-400"></i> 顧客別 受託案件履歴
+          </h3>
+          <p id="histModalSub" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="histBtnNewCase" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 transition">
+            <i class="fa-solid fa-plus"></i> この顧客で新規案件登録
+          </button>
+          <button onclick="closeCustomerHistoryModal()" class="text-slate-400 hover:text-white ml-2"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs">
+          <div>
+            <span class="text-slate-500 block">所在地・連絡先</span>
+            <span id="histCustContactInfo" class="font-semibold text-slate-800 mt-0.5 block"></span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">累計受託件数</span>
+            <span id="histCustCaseStats" class="font-bold text-sm text-sky-900 mt-0.5 block"></span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">累計報酬売上 / 請求総額</span>
+            <span id="histCustAmountStats" class="font-bold text-sm text-emerald-700 mt-0.5 block"></span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-sky-50 text-sky-950 text-xs border-b border-sky-200">
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">受託番号</th>
+                <th class="py-2.5 px-3 font-semibold text-center whitespace-nowrap">ステータス</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">受任日 / 完了日</th>
+                <th class="py-2.5 px-3 font-semibold">業務内容（件名）</th>
+                <th class="py-2.5 px-3 font-semibold text-right whitespace-nowrap">報酬小計</th>
+                <th class="py-2.5 px-3 font-semibold text-right whitespace-nowrap">立替実費</th>
+                <th class="py-2.5 px-3 font-semibold text-right whitespace-nowrap">総合計(税込)</th>
+                <th class="py-2.5 px-3 font-semibold text-center whitespace-nowrap">帳票 / 編集</th>
+              </tr>
+            </thead>
+            <tbody id="histCaseTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-100 border-t border-slate-200 flex justify-end">
+        <button onclick="closeCustomerHistoryModal()" class="px-4 py-1.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル: 案件登録・編集 ==================== -->
+  <div id="caseModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-2 sm:p-4 no-print">
+    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[95vh]">
+      <div class="bg-slate-900 text-white px-6 py-3.5 flex justify-between items-center">
+        <h3 id="caseModalTitle" class="font-bold text-base sm:text-lg flex items-center gap-2">
+          <i class="fa-solid fa-file-signature text-sky-400"></i> 案件情報の入力・編集
+        </h3>
+        <button onclick="closeCaseModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <form id="caseForm" onsubmit="saveCase(event)" class="p-4 sm:p-6 overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="caseInternalId">
+
+        <div class="bg-gradient-to-r from-sky-50 to-indigo-50 p-3.5 rounded-lg border border-sky-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-bolt text-amber-500"></i> 業務テンプレート呼び出し
+              </span>
+              <button type="button" onclick="closeCaseModal(); switchTab('templates');" class="text-[11px] text-sky-700 hover:underline font-medium">[＋テンプレート編集]</button>
+            </div>
+            <label class="flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+              <input type="checkbox" id="tplAppendMode" class="rounded text-sky-600">
+              <span>既存明細に追加</span>
+            </label>
+          </div>
+          <div id="caseModalTemplateButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-3">
+          <h4 class="font-bold text-slate-700 text-xs uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-info text-sky-700"></i> 1. 受託基本情報・職務上請求書No
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">受任日 <span class="text-red-500">*</span></label>
+              <input type="date" id="f_acceptDate" required onchange="onAcceptDateChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">受託番号 <span class="text-red-500">*</span></label>
+              <div class="flex gap-1">
+                <input type="text" id="f_caseNumber" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold bg-white">
+                <button type="button" onclick="regenerateCaseNumber()" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded text-xs" title="受任日から自動採番"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ステータス <span class="text-red-500">*</span></label>
+              <select id="f_status" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+                <option value="相談・見積中">相談・見積中</option>
+                <option value="申請中">申請中</option>
+                <option value="入金待ち">入金待ち</option>
+                <option value="完了">完了</option>
+                <option value="保留">保留</option>
+                <option value="キャンセル">キャンセル</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">完了日</label>
+              <input type="date" id="f_completeDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">顧客マスタから選択 <span class="text-red-500">*</span></label>
+              <select id="f_custId" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white"></select>
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">業務内容（件名） <span class="text-red-500">*</span></label>
+              <input type="text" id="f_subject" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">提出先</label>
+              <input type="text" id="f_submissionTo" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-7">
+              <label class="block text-xs font-semibold text-teal-800 mb-1"><i class="fa-solid fa-file-shield mr-1"></i>職務上請求書No（任意）</label>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-mono font-bold text-slate-600 bg-slate-200 px-2 py-1.5 rounded">No.</span>
+                <input type="text" id="f_shokumuFrom" placeholder="0000000" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-mono bg-white">
+                <span class="text-slate-500 font-bold px-1">～</span>
+                <span class="text-xs font-mono font-bold text-slate-600 bg-slate-200 px-2 py-1.5 rounded">No.</span>
+                <input type="text" id="f_shokumuTo" placeholder="0000000" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-mono bg-white">
+              </div>
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-semibold text-teal-800 mb-1">職務上請求の請求先・交付種別メモ</label>
+              <input type="text" id="f_shokumuMemo" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-sky-50/60 p-4 rounded-lg border border-sky-200 flex flex-col justify-between space-y-3">
+            <div class="space-y-2.5">
+              <div class="flex justify-between items-center">
+                <h4 class="font-bold text-sky-950 text-xs uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-coins text-sky-600"></i> 2. 報酬項目（帳票8行固定）</h4>
+                <span class="text-xs font-bold text-sky-900">小計: <span id="calcRewardSub">¥0</span></span>
+              </div>
+              <div class="space-y-2 max-h-60 overflow-y-auto pr-1" id="rewardInputsContainer"></div>
+            </div>
+            <div class="pt-1 flex justify-between items-center border-t border-sky-200/60">
+              <button type="button" onclick="addRewardRow()" class="text-xs font-semibold text-sky-800 bg-sky-100 hover:bg-sky-200 px-3 py-1.5 rounded-md flex items-center gap-1"><i class="fa-solid fa-plus"></i> 報酬項目追加</button>
+              <button type="button" onclick="saveCurrentDetailsAsTemplate()" class="text-[11px] font-semibold text-indigo-700 hover:underline flex items-center gap-1"><i class="fa-solid fa-bookmark"></i> テンプレ登録</button>
+            </div>
+          </div>
+
+          <div class="bg-emerald-50/50 p-4 rounded-lg border border-emerald-200 flex flex-col justify-between space-y-3">
+            <div class="space-y-2.5">
+              <div class="flex justify-between items-center">
+                <h4 class="font-bold text-emerald-950 text-xs uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-receipt text-emerald-700"></i> 3. 実費・立替金項目（帳票5行固定）</h4>
+                <span class="text-xs font-bold text-emerald-900">小計: <span id="calcExpenseSub">¥0</span></span>
+              </div>
+              <div class="space-y-2 max-h-44 overflow-y-auto pr-1" id="expenseInputsContainer"></div>
+              <div class="pt-1 flex justify-between items-center border-t border-emerald-200/60">
+                <button type="button" onclick="addExpenseRow()" class="text-xs font-semibold text-emerald-800 bg-emerald-100/80 hover:bg-emerald-200/80 px-3 py-1.5 rounded-md flex items-center gap-1"><i class="fa-solid fa-plus"></i> 実費項目追加</button>
+                <span class="text-[11px] text-slate-500">※5行枠出力</span>
+              </div>
+            </div>
+
+            <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-1.5">
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="flex justify-between text-slate-600"><span>報酬額合計(税抜):</span><span id="summaryReward" class="font-semibold">¥0</span></div>
+                <div class="flex justify-between text-slate-600"><span>消費税(10%):</span><span id="summaryTax" class="font-semibold">¥0</span></div>
+                <div class="flex justify-between text-slate-600"><span>立替金合計:</span><span id="summaryExpense" class="font-semibold">¥0</span></div>
+                <div class="flex justify-between text-rose-700"><span>着手金(控除):</span><span id="summaryDeposit" class="font-semibold">-¥0</span></div>
+              </div>
+              <div class="border-t border-slate-200 pt-1.5 flex justify-between items-baseline">
+                <span class="text-xs font-bold text-slate-800">差引 御請求・領収額合計（税込）</span>
+                <span id="summaryGrandTotal" class="text-lg font-bold text-sky-800">¥0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-3">
+          <h4 class="font-bold text-slate-700 text-xs uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-calendar-check text-sky-700"></i> 4. 帳票発行日・着手金・振込先設定</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">見積日</label><input type="date" id="f_estimateDate" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">請求日</label><input type="date" id="f_invoiceDate" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">お支払期日</label><input type="date" id="f_dueDate" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">着手金(受領済額)</label><input type="number" id="f_depositAmount" oninput="recalcTotals()" placeholder="0" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">着手金受領日</label><input type="text" id="f_depositDate" placeholder="例: 2026/07/21" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">領収日</label><input type="date" id="f_receiptDate" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">振込先口座</label>
+              <select id="f_bankAccount" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">備考欄</label>
+              <textarea id="f_note" rows="2" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-3">
+          <button type="button" onclick="closeCaseModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">キャンセル</button>
+          <button type="submit" class="px-6 py-2 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-600 rounded-lg shadow">案件を保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル: 顧客登録・編集 ==================== -->
+  <div id="customerModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4 no-print">
+    <div class="bg-white rounded-xl shadow-2xl max-w-xl w-full overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <h3 id="custModalTitle" class="font-bold text-lg">顧客マスタ登録</h3>
+        <button onclick="closeCustomerModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form id="customerForm" onsubmit="saveCustomer(event)" class="p-6 space-y-4 text-sm">
+        <input type="hidden" id="c_internalId">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">顧客番号(自動) <span class="text-red-500">*</span></label>
+            <input type="number" id="c_custId" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-slate-50">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">依頼者名（法人名または氏名） <span class="text-red-500">*</span></label>
+            <input type="text" id="c_name" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">敬称 <span class="text-red-500">*</span></label>
+            <select id="c_title" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              <option value="様">様（個人）</option>
+              <option value="御中">御中（法人）</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">代表者・担当者名</label><input type="text" id="c_contact" class="w-full border border-slate-300 rounded-lg px-3 py-2"></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">郵便番号</label><input type="text" id="c_zip" class="w-full border border-slate-300 rounded-lg px-3 py-2"></div>
+        </div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">所在地（住所）</label><input type="text" id="c_address" class="w-full border border-slate-300 rounded-lg px-3 py-2"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">電話番号</label><input type="text" id="c_tel" class="w-full border border-slate-300 rounded-lg px-3 py-2"></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">メールアドレス</label><input type="email" id="c_email" class="w-full border border-slate-300 rounded-lg px-3 py-2"></div>
+        </div>
+        <div class="pt-4 border-t border-slate-200 flex justify-end gap-3">
+          <button type="button" onclick="closeCustomerModal()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">キャンセル</button>
+          <button type="submit" class="px-5 py-2 text-white bg-sky-700 hover:bg-sky-600 rounded-lg font-semibold shadow">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル: 業務完了報告書（送付状） ==================== -->
+  <div id="completionModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-2 sm:p-4 no-print">
+    <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[94vh]">
+      <div class="bg-slate-900 text-white px-6 py-3.5 flex justify-between items-center">
+        <div>
+          <h3 id="crModalTitle" class="font-bold text-base sm:text-lg flex items-center gap-2">
+            <i class="fa-solid fa-envelope-open-text text-amber-400"></i> 業務完了報告書（送付状）の作成・印刷
+          </h3>
+          <p id="crModalSub" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeCompletionReportModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <form id="completionForm" onsubmit="event.preventDefault(); saveCompletionReport(true);" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="cr_caseInternalId">
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">発行日（送付日）</label><input type="date" id="cr_issueDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">業務完了日</label><input type="date" id="cr_completeDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">送付方法（任意）</label>
+              <input type="text" id="cr_deliveryMethod" list="crDeliveryOptions" placeholder="例：レターパックプラス" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+              <datalist id="crDeliveryOptions">
+                <option value="レターパックプラス"><option value="レターパックライト"><option value="簡易書留"><option value="普通郵便"><option value="直接お渡し">
+              </datalist>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">帳票タイトル</label><input type="text" id="cr_docTitle" value="業務完了報告書 兼 書類送付状" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">件名（受託業務名）</label><input type="text" id="cr_subject" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></div>
+          </div>
+        </div>
+
+        <div class="bg-sky-50/60 p-4 rounded-xl border border-sky-200 space-y-2">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <label class="text-xs font-bold text-sky-950 flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-sky-600"></i> 完了のご挨拶・案内文</label>
+            <button type="button" onclick="regenerateCompletionGreeting()" class="text-[11px] bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 font-semibold px-2.5 py-1 rounded-md transition"><i class="fa-solid fa-rotate"></i> 自動再作成</button>
+          </div>
+          <textarea id="cr_greetingText" rows="5" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs leading-relaxed bg-white"></textarea>
+        </div>
+
+        <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-200 space-y-2.5">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <label class="text-xs font-bold text-amber-950 flex items-center gap-1.5"><i class="fa-solid fa-list-ul text-amber-600"></i> 同封書類一覧（最大8行）</label>
+            <div class="flex items-center gap-3">
+              <label class="flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" id="cr_showEmptyLines" class="rounded accent-sky-600"><span>未入力行も空欄線として印字</span></label>
+              <button type="button" onclick="resetCompletionEnclosedDefaults()" class="text-[11px] bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold px-2.5 py-1 rounded-md transition"><i class="fa-solid fa-wand-sparkles"></i> 候補セット</button>
+            </div>
+          </div>
+          <div id="cr_enclosedRowsContainer" class="space-y-1.5"></div>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+          <label class="block text-xs font-bold text-slate-700">今後のご案内・特記事項</label>
+          <textarea id="cr_note" rows="3" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs leading-relaxed bg-white"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap justify-end gap-2.5">
+          <button type="button" onclick="closeCompletionReportModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">キャンセル</button>
+          <button type="button" onclick="saveCompletionReport(false)" class="px-4 py-2 text-xs font-bold text-sky-900 bg-sky-100 hover:bg-sky-200 border border-sky-300 rounded-lg transition"><i class="fa-solid fa-floppy-disk"></i> 内容のみ保存</button>
+          <button type="submit" class="px-5 py-2 text-xs sm:text-sm font-bold text-white bg-amber-600 hover:bg-amber-500 rounded-lg shadow flex items-center gap-1.5 transition"><i class="fa-solid fa-print"></i> 保存してA4印刷プレビュー</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 帳票プレビュー＆印刷モーダル（全帳票共通） ==================== -->
+  <div id="printModal" class="fixed inset-0 bg-slate-900/75 hidden items-start justify-center z-50 overflow-y-auto p-2 sm:p-6">
+    <div id="printModalInner" class="w-full max-w-4xl my-auto">
+      <div class="bg-slate-900 text-white px-5 py-3 rounded-t-xl flex flex-wrap justify-between items-center gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <span id="previewDocBadge" class="bg-sky-400 text-slate-950 text-xs font-bold px-2.5 py-1 rounded">帳票プレビュー</span>
+          <span class="text-xs text-slate-300 hidden sm:inline">印刷ダイアログの「送信先」で「PDFに保存」を選択するとPDF出力できます</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-sm flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-print"></i> 印刷 / PDF保存
+          </button>
+          <button onclick="closePrintModal()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-sm">閉じる</button>
+        </div>
+      </div>
+
+      <div id="printArea" class="bg-slate-200 sm:p-4 rounded-b-xl flex flex-col items-center gap-6 overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./sync_engine.js"></script>
+  <script src="./gdrive_sync.js"></script>
+  <script src="./pwa_host.js"></script>
+  <script src="./app_core.js"></script>
+</body>
+</html>
