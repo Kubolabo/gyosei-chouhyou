@@ -5,5 +5,5 @@
 // 1ボタンだけでPCと自動同期できるようになります。
 // =====================================================================
 window.GYOSEI_PWA_CONFIG = {
-  GOOGLE_WEB_CLIENT_ID: ""
+  GOOGLE_WEB_CLIENT_ID: "731863363389-f6jjg13fqbnflq7mtifis99k37k5fmu6.apps.googleusercontent.com"
 };
