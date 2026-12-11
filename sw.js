@@ -1,5 +1,5 @@
 // スマート行政書士帳票 スマホ版PWA オフラインキャッシュ Service Worker
-const CACHE_NAME = "smart-gyosei-pwa-v2";
+const CACHE_NAME = "smart-gyosei-pwa-v3";
 const ASSETS = [
   "./",
   "./index.html",

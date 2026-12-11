@@ -64,14 +64,14 @@ function setSaveStatusBadge(state, text) {
   const badge = document.getElementById("syncStatusBadge");
   if (!badge) return;
   if (state === "error") {
-    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-200 border border-rose-500/40";
-    badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-400"></i> ${escapeHtml(text)}`;
+    badge.className = "flex items-center gap-1.5 text-[11px] font-bold text-rose-400";
+    badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span class="truncate">${escapeHtml(text)}</span>`;
   } else if (state === "saving") {
-    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/40";
-    badge.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-amber-300"></i> ${escapeHtml(text)}`;
+    badge.className = "flex items-center gap-1.5 text-[11px] font-bold text-amber-300";
+    badge.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> <span class="truncate">${escapeHtml(text)}</span>`;
   } else {
-    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
-    badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> ${escapeHtml(text)}`;
+    badge.className = "flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400";
+    badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span class="truncate">${escapeHtml(text)}</span>`;
   }
 }
 window.setSaveStatusBadge = setSaveStatusBadge;
@@ -174,6 +174,7 @@ async function initApp() {
     document.querySelectorAll(".pwa-only-el").forEach(el => el.classList.toggle("hidden", isPc));
 
     setSaveStatusBadge("saved", isPc ? "PCローカル自動保存ON" : "スマホオフライン保存ON");
+    initSidebarLayout();
 
     populateYearOptions();
     loadOfficeMasterToForm();
@@ -181,6 +182,7 @@ async function initApp() {
     renderSyncUI();
     renderLicenseUI();
     renderAll();
+    switchTab("cases");
 
     // Googleドライブ連携済みなら起動時に自動同期
     const st = window.GyoseiHost.getSyncState();
@@ -213,6 +215,12 @@ function renderLicenseUI() {
   const meterBar = document.getElementById("trialMeterBar");
   const btnBadge = document.getElementById("btnAddCaseRemainBadge");
   const headerLicBadge = document.getElementById("headerLicenseBadge");
+  const sbTrialCard = document.getElementById("sbTrialCard");
+  const sbTrialCount = document.getElementById("sbTrialCount");
+  const sbTrialMeterBar = document.getElementById("sbTrialMeterBar");
+  const sbTrialSub = document.getElementById("sbTrialSub");
+  const sbProCard = document.getElementById("sbProCard");
+  const sbProLabel = document.getElementById("sbProLabel");
 
   if (headerLicBadge) {
     if (info.unlocked) {
@@ -227,10 +235,35 @@ function renderLicenseUI() {
     }
   }
 
+  const pct = Math.min(100, Math.round((info.usedCount / info.maxCases) * 100));
+  if (sbTrialCard && sbProCard) {
+    if (info.isTrial) {
+      sbTrialCard.classList.remove("hidden");
+      sbProCard.classList.add("hidden");
+      if (sbTrialCount) sbTrialCount.textContent = `${info.usedCount} / ${info.maxCases} 件`;
+      if (sbTrialMeterBar) {
+        sbTrialMeterBar.style.width = `${pct}%`;
+        sbTrialMeterBar.className = info.remainingCount === 0
+          ? "h-full bg-gradient-to-r from-rose-500 to-orange-500 rounded-full transition-all duration-300"
+          : "h-full bg-gradient-to-r from-sky-400 to-amber-400 rounded-full transition-all duration-300";
+      }
+      if (sbTrialSub) {
+        sbTrialSub.textContent = info.remainingCount > 0
+          ? `あと ${info.remainingCount} 件登録できます`
+          : "上限到達（アンロック必要）";
+      }
+    } else {
+      sbTrialCard.classList.add("hidden");
+      sbProCard.classList.remove("hidden");
+      if (sbProLabel) {
+        sbProLabel.textContent = info.unlocked ? "製品版（件数無制限）" : "無制限（既存データ）";
+      }
+    }
+  }
+
   if (banner && bannerText) {
     if (info.isTrial) {
       banner.classList.remove("hidden");
-      const pct = Math.min(100, Math.round((info.usedCount / info.maxCases) * 100));
       if (meterBar) {
         meterBar.style.width = `${pct}%`;
         meterBar.className = info.remainingCount === 0
@@ -238,9 +271,9 @@ function renderLicenseUI() {
           : "h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300";
       }
       if (info.remainingCount > 0) {
-        bannerText.textContent = `無料体験版：現在 ${info.usedCount} / ${info.maxCases} 件（サンプル含む・あと ${info.remainingCount} 件登録可）`;
+        bannerText.textContent = `無料体験版：現在 ${info.usedCount} / ${info.maxCases} 件（あと ${info.remainingCount} 件登録可）`;
       } else {
-        bannerText.textContent = `無料体験版：登録上限（${info.maxCases}件）に到達しました。11件目以降は製品版アンロックが必要です`;
+        bannerText.textContent = `無料体験版：上限（${info.maxCases}件）到達・アンロックが必要です`;
       }
     } else {
       banner.classList.add("hidden");
@@ -398,6 +431,7 @@ function renderSyncUI() {
   const actDisc = document.getElementById("syncActionsDisconnected");
   const actConn = document.getElementById("syncActionsConnected");
   const devWrapper = document.getElementById("syncDevConfigWrapper");
+  const navSyncDot = document.getElementById("navSyncDot");
 
   if (devEl) devEl.textContent = st.deviceId || deviceId;
 
@@ -408,10 +442,14 @@ function renderSyncUI() {
       pill.textContent = "Googleドライブ同期ON";
       pill.className = "text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold";
     }
+    if (navSyncDot) {
+      navSyncDot.className = "sb-badge w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0";
+      navSyncDot.title = "Googleドライブ同期ON";
+    }
     if (actDisc) actDisc.classList.add("hidden");
     if (actConn) actConn.classList.remove("hidden");
     if (headerBtn) {
-      headerBtn.className = "bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 shadow transition";
+      headerBtn.className = "bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-xs transition";
     }
     if (headerLabel) headerLabel.textContent = st.isSyncing ? "同期中..." : "今すぐ同期";
   } else {
@@ -421,10 +459,14 @@ function renderSyncUI() {
       pill.textContent = "未連携（ローカルのみ）";
       pill.className = "text-xs bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full font-bold";
     }
+    if (navSyncDot) {
+      navSyncDot.className = "sb-badge w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0";
+      navSyncDot.title = "Google同期未連携";
+    }
     if (actDisc) actDisc.classList.remove("hidden");
     if (actConn) actConn.classList.add("hidden");
     if (headerBtn) {
-      headerBtn.className = "bg-slate-700 hover:bg-slate-600 text-sky-200 border border-sky-500/40 font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 transition";
+      headerBtn.className = "bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition";
     }
     if (headerLabel) headerLabel.textContent = "Google同期設定";
   }
@@ -600,7 +642,11 @@ async function resetToDefaultData() {
 function updateHeaderOfficeName() {
   const name = appData.officeMaster?.officeName || SE.DEFAULT_OFFICE_MASTER.officeName;
   const el = document.getElementById("headerOfficeTitle");
-  if (el) el.textContent = `${name} 案件管理・事件簿・必要書類＆委任状システム`;
+  if (el) el.textContent = name;
+  const sbEl = document.getElementById("sbOfficeName");
+  if (sbEl) sbEl.textContent = name;
+  const mobEl = document.getElementById("mobileOfficeName");
+  if (mobEl) mobEl.textContent = name;
 }
 
 // ==================== 事務所マスタ＆角印管理 ====================
@@ -2327,6 +2373,86 @@ function getCustomerById(custId) {
 }
 
 // ==================== 全体描画・ダッシュボード・タブ切替 ====================
+function updateSidebarBadges() {
+  const setBadge = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  };
+  setBadge("navBadge_cases", (appData.cases || []).length);
+  setBadge("navBadge_customers", (appData.customers || []).length);
+  setBadge("navBadge_docpresets", (appData.docPresets || []).length);
+  setBadge("navBadge_templates", (appData.templates || []).length);
+}
+
+// ==================== サイドバー折りたたみ ＆ スマホ右上3本線ドロワー ====================
+function initSidebarLayout() {
+  try {
+    if (localStorage.getItem("GYOSEI_SIDEBAR_COLLAPSED") === "1") {
+      const sb = document.getElementById("appSidebar");
+      const icon = document.getElementById("collapseSidebarIcon");
+      if (sb) sb.classList.add("sb-collapsed");
+      if (icon) icon.className = "fa-solid fa-angles-right text-xs";
+    }
+  } catch (e) {}
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMobileDrawer();
+  });
+}
+
+function toggleSidebarCollapse() {
+  const sb = document.getElementById("appSidebar");
+  const icon = document.getElementById("collapseSidebarIcon");
+  if (!sb) return;
+  sb.classList.toggle("sb-collapsed");
+  const collapsed = sb.classList.contains("sb-collapsed");
+  if (icon) {
+    icon.className = collapsed ? "fa-solid fa-angles-right text-xs" : "fa-solid fa-angles-left text-xs";
+  }
+  try {
+    localStorage.setItem("GYOSEI_SIDEBAR_COLLAPSED", collapsed ? "1" : "0");
+  } catch (e) {}
+}
+
+function openMobileDrawer() {
+  const sb = document.getElementById("appSidebar");
+  const bd = document.getElementById("mobileDrawerBackdrop");
+  if (sb) {
+    sb.classList.remove("translate-x-full");
+    sb.classList.add("translate-x-0");
+  }
+  if (bd) bd.classList.remove("hidden");
+}
+
+function closeMobileDrawer() {
+  const sb = document.getElementById("appSidebar");
+  const bd = document.getElementById("mobileDrawerBackdrop");
+  if (sb) {
+    sb.classList.remove("translate-x-0");
+    sb.classList.add("translate-x-full");
+  }
+  if (bd) bd.classList.add("hidden");
+}
+
+function toggleMobileDrawer() {
+  const sb = document.getElementById("appSidebar");
+  if (!sb) return;
+  if (sb.classList.contains("translate-x-full")) {
+    openMobileDrawer();
+  } else {
+    closeMobileDrawer();
+  }
+}
+
+const PAGE_TAB_META = {
+  cases:      { icon: "fa-briefcase text-sky-600",           title: "案件管理・帳票発行",         sub: "受託案件の一覧・ステータス管理・見積/請求/領収/完了報告書の出力" },
+  docgen:     { icon: "fa-file-signature text-emerald-600",  title: "必要書類・委任状・案内文作成", sub: "事件簿の案件と連動して送付状・必要書類チェックリスト・委任状をA4一括作成" },
+  docpresets: { icon: "fa-sliders text-teal-600",            title: "書類・委任状プリセット管理",   sub: "6大業務プリセットのカスタマイズ・新規追加" },
+  customers:  { icon: "fa-users text-sky-600",               title: "顧客マスタ管理",             sub: "登録顧客の一覧・検索・クリックで過去の受託案件履歴を表示" },
+  templates:  { icon: "fa-bolt text-amber-500",              title: "見積・請求テンプレート管理",   sub: "案件登録時にワンクリックで呼び出せる報酬・実費明細テンプレート" },
+  office:     { icon: "fa-building-columns text-indigo-600", title: "事務所マスタ・角印設定",       sub: "事務所情報・インボイス登録番号・振込口座・角印の全帳票連動設定" },
+  sync:       { icon: "fa-cloud text-blue-600",              title: "クラウド同期・ライセンス設定", sub: "Googleドライブ同期・製品版アンロックコード・バックアップ管理" }
+};
+
 function renderAll() {
   setCaseListMode(caseListMode);
   renderCases();
@@ -2337,11 +2463,13 @@ function renderAll() {
   renderDocGenPresetButtons();
   renderDocGenPreviewSheets();
   updateDashboard();
+  updateSidebarBadges();
   renderLicenseUI();
   renderSyncUI();
 }
 
 function updateDashboard() {
+  updateSidebarBadges();
   const custTotal = appData.customers.length;
   const corpCnt = appData.customers.filter(c => c.title === "御中").length;
   const indCnt = appData.customers.filter(c => c.title !== "御中").length;
@@ -2389,24 +2517,29 @@ function switchTab(tab) {
   tabs.forEach(t => {
     const sec = document.getElementById("sec_" + t);
     const btn = document.getElementById("tabBtn_" + t);
-    if (!sec || !btn) return;
-    if (t === tab) {
-      sec.classList.remove("hidden");
-      btn.classList.add("tab-active");
-      btn.classList.remove("text-slate-500");
-    } else {
-      sec.classList.add("hidden");
-      btn.classList.remove("tab-active");
-      btn.classList.add("text-slate-500");
-    }
+    if (sec) sec.classList.toggle("hidden", t !== tab);
+    if (btn) btn.classList.toggle("active", t === tab);
   });
 
+  const meta = PAGE_TAB_META[tab] || PAGE_TAB_META.cases;
+  const titleEl = document.getElementById("pageTitle");
+  const subEl = document.getElementById("pageSubtitle");
+  if (titleEl) titleEl.innerHTML = `<i class="fa-solid ${meta.icon}"></i> ${escapeHtml(meta.title)}`;
+  if (subEl) subEl.textContent = meta.sub;
+
+  document.getElementById("casesDashboardBlock")?.classList.toggle("hidden", tab !== "cases");
   document.getElementById("btnAddCase")?.classList.toggle("hidden", tab !== "cases");
   document.getElementById("btnSelectedJikenbo")?.classList.toggle("hidden", tab !== "cases");
   document.getElementById("btnShokumuLedger")?.classList.toggle("hidden", tab !== "cases");
   document.getElementById("btnAddCustomer")?.classList.toggle("hidden", tab !== "customers");
   document.getElementById("btnAddTemplate")?.classList.toggle("hidden", tab !== "templates");
   document.getElementById("btnAddDocPreset")?.classList.toggle("hidden", tab !== "docpresets");
+  document.getElementById("btnSaveOfficeTop")?.classList.toggle("hidden", tab !== "office");
+  document.getElementById("btnDocGenPrintTop")?.classList.toggle("hidden", tab !== "docgen");
+
+  closeMobileDrawer();
+  const scrollArea = document.getElementById("mainScrollArea");
+  if (scrollArea) scrollArea.scrollTop = 0;
 
   if (tab === "office") loadOfficeMasterToForm();
   if (tab === "docgen") {
